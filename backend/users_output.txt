@@ -1,0 +1,5 @@
+Found 4 users
+ID: 1, Email: npooja2003143@gmail.com, Username: pooja
+ID: 2, Email: gowda2003pooja@gmail.com, Username: gowdapooja
+ID: 3, Email: pooja@gmail.com, Username: Priyanka
+ID: 4, Email: xyz123@gmail.com, Username: shruthi
