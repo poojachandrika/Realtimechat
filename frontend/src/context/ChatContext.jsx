@@ -124,12 +124,13 @@ export const ChatProvider = ({ children }) => {
         }
     };
 
-    const sendMessage = (recipientId, content) => {
+    const sendMessage = (recipientId, content, attachment = null) => {
         if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
             wsRef.current.send(JSON.stringify({
                 type: 'message',
                 recipient_id: recipientId,
                 content: content,
+                attachment: attachment,
             }));
         }
     };

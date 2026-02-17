@@ -41,7 +41,20 @@ export default function MessageList({ messages, typingUser }) {
                             className={`flex ${isSent ? 'justify-end' : 'justify-start'}`}
                         >
                             <div className={`message-bubble ${isSent ? 'message-sent' : 'message-received'}`}>
-                                <p className="text-sm">{message.content}</p>
+                                {message.content && <p className="text-sm">{message.content}</p>}
+
+                                {message.attachment && (
+                                    <div className="mt-2">
+                                        {message.attachment.type && message.attachment.type.startsWith('image/') ? (
+                                            <img src={message.attachment.url} alt={message.attachment.name} className="max-w-xs rounded" />
+                                        ) : (
+                                            <a href={message.attachment.url} target="_blank" rel="noreferrer" className="underline text-primary-300">
+                                                📎 {message.attachment.name}
+                                            </a>
+                                        )}
+                                    </div>
+                                )}
+
                                 <p className="text-xs opacity-70 mt-1">
                                     {formatTime(message.timestamp)}
                                 </p>

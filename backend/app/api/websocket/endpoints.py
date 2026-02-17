@@ -86,38 +86,49 @@ async def websocket_endpoint(
                 message_type = data.get("type")
                 
                 if message_type == "message":
-                    # Handle chat message
+                    # Handle chat message with optional attachment
                     recipient_id = data.get("recipient_id")
                     content = data.get("content")
-                    
-                    if not recipient_id or not content:
+                    attachment = data.get("attachment")  # optional dict with url/type/name/size
+
+                    if not recipient_id:
                         continue
-                    
+
                     # Save message to database
                     async with AsyncSessionLocal() as db:
                         new_message = Message(
                             sender_id=user.id,
                             recipient_id=recipient_id,
-                            content=content
+                            content=content or "",
+                            attachment_url=attachment.get("url") if attachment else None,
+                            attachment_type=attachment.get("type") if attachment else None,
+                            attachment_name=attachment.get("name") if attachment else None,
+                            attachment_size=attachment.get("size") if attachment else None,
                         )
                         db.add(new_message)
                         await db.commit()
                         await db.refresh(new_message)
-                        
+
                         # Prepare message payload
                         message_payload = {
                             "type": "message",
                             "id": new_message.id,
                             "sender_id": user.id,
                             "recipient_id": recipient_id,
-                            "content": content,
+                            "content": new_message.content,
+                            "attachment": {
+                                "url": new_message.attachment_url,
+                                "type": new_message.attachment_type,
+                                "name": new_message.attachment_name,
+                                "size": new_message.attachment_size,
+                            } if new_message.attachment_url else None,
                             "timestamp": new_message.timestamp.isoformat(),
                             "is_read": False
                         }
-                        
+
                         # Send to recipient if online
                         await manager.send_personal_message(message_payload, recipient_id)
-                        
+
                         # Send confirmation back to sender
                         await manager.send_personal_message(message_payload, user.id)
                 

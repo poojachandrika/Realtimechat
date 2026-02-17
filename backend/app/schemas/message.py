@@ -8,8 +8,13 @@ from typing import Optional
 
 class MessageBase(BaseModel):
     """Base message schema."""
-    content: str
+    content: Optional[str] = None
     recipient_id: Optional[int] = None
+    # Attachment metadata (optional)
+    attachment_url: Optional[str] = None
+    attachment_type: Optional[str] = None
+    attachment_name: Optional[str] = None
+    attachment_size: Optional[int] = None
 
 
 class MessageCreate(MessageBase):

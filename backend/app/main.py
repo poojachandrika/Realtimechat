@@ -5,6 +5,8 @@ Configures CORS, routes, and database initialization.
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+import os
 from app.core.config import settings
 from app.core.database import engine, Base
 from app.api.api_v1.router import api_router
@@ -17,6 +19,10 @@ async def lifespan(app: FastAPI):
     Lifespan context manager for startup and shutdown events.
     Creates database tables on startup.
     """
+    # Startup: Create database tables
+    # Ensure uploads directory exists
+    os.makedirs('uploads', exist_ok=True)
+
     # Startup: Create database tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -47,6 +53,9 @@ app.add_middleware(
 # Include routers
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(ws_router)
+
+# Serve uploaded files
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 
 @app.get("/")

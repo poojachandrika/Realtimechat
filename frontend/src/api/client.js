@@ -66,6 +66,15 @@ export const chatAPI = {
         const response = await apiClient.get(`/chat/messages/${otherUserId}`);
         return response.data;
     },
+    uploadFile: async (file) => {
+        const form = new FormData();
+        form.append('file', file);
+
+        const response = await apiClient.post('/chat/upload', form, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        return response.data;
+    },
 };
 
 export default apiClient;

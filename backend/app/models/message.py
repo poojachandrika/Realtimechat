@@ -16,7 +16,12 @@ class Message(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     sender_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     recipient_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Nullable for group messages
-    content = Column(Text, nullable=False)
+    content = Column(Text, nullable=True)
+    # Attachment support
+    attachment_url = Column(String(1024), nullable=True)
+    attachment_type = Column(String(100), nullable=True)
+    attachment_name = Column(String(255), nullable=True)
+    attachment_size = Column(Integer, nullable=True)
     timestamp = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     is_read = Column(Boolean, default=False)
     

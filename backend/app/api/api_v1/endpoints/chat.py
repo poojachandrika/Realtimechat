@@ -2,7 +2,9 @@
 Chat endpoints for message history and user listing.
 """
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+import os
+import uuid
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, or_, and_
 from app.api.deps import get_db, get_current_user
@@ -10,6 +12,8 @@ from app.models.user import User
 from app.models.message import Message
 from app.schemas.message import MessageResponse
 from app.schemas.user import UserResponse
+
+from fastapi.responses import JSONResponse
 
 router = APIRouter()
 
@@ -64,3 +68,38 @@ async def get_message_history(
     messages = result.scalars().all()
     
     return messages
+
+
+
+@router.post("/upload")
+async def upload_attachment(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Upload a file/image and return a public URL.
+    Saves files under `uploads/` and returns the relative path.
+    """
+    # Ensure uploads dir
+    upload_dir = os.path.join(os.getcwd(), "uploads")
+    os.makedirs(upload_dir, exist_ok=True)
+
+    # Create a unique filename
+    ext = os.path.splitext(file.filename)[1]
+    unique_name = f"{uuid.uuid4().hex}{ext}"
+    file_path = os.path.join(upload_dir, unique_name)
+
+    # Save file
+    with open(file_path, "wb") as f:
+        content = await file.read()
+        f.write(content)
+
+    # Build URL (served under /uploads)
+    url = f"/uploads/{unique_name}"
+
+    return JSONResponse({
+        "url": url,
+        "name": file.filename,
+        "type": file.content_type,
+        "size": len(content)
+    })
